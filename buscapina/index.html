@@ -1,0 +1,67 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Informe Buscapina × Olímpica Stereo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..900&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f5f0;--surface:#fff;--surface-2:#e8eee6;--line:#d3ddd1;--fg:#16211b;--muted:#5d6b62;--brand:#00843d;--brand-ink:#fff;--sun:#ffd200;--band:#00321f;
+  --ok:#1f7a45;--ok-bg:#e3f2e8;--warn:#9a5a00;--warn-bg:#fdf0d3;--bad:#b3121a;--bad-bg:#fbe2e1;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1512;--surface:#17201b;--surface-2:#202b24;--line:#2f3d34;--fg:#e9f1eb;--muted:#9fb0a5;--brand:#3cc074;--brand-ink:#04140b;--band:#04170e;
+  --ok:#5fd18f;--ok-bg:#16301f;--warn:#f2b54a;--warn-bg:#3a2a0e;--bad:#ff7a7a;--bad-bg:#3f1515;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+header{background:var(--band);color:#f1f7f2;border-bottom:4px solid var(--sun)}
+.hi{max-width:1000px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hi img.k{height:52px;width:auto;background:#fff;border-radius:10px;padding:5px 9px}.hi img.o{height:48px;width:auto;margin-left:auto}
+.hi h1{font-family:var(--display);font-stretch:80%;font-weight:850;font-size:clamp(22px,5vw,30px);margin:0;text-transform:uppercase;line-height:1}
+.hi p{margin:4px 0 0;color:#b9cdbf;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+h2{font-family:var(--display);font-stretch:85%;font-weight:800;font-size:22px;margin:0}
+.sub{color:var(--muted);margin:2px 0 0;font-size:14px}
+.login{max-width:380px;margin:40px auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.login label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:13px;color:var(--muted)}
+.login input[type=password]{font:15px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px;width:100%}
+.login .rem{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.btn{appearance:none;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);font:700 15px var(--body);padding:10px 16px;border-radius:7px;cursor:pointer}
+.btn.ghost{background:none;color:var(--fg);border-color:var(--line)}
+#err{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+footer{max-width:1000px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font-size:12px}
+.sc-note{font-size:13px;color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+</style>
+<style id="sc-css"></style>
+</head><body>
+<header><div class="hi"><img class="k" src="../gerencia/logos/buscapina.webp" alt="Buscapina"><div><h1>Informe de la activación</h1><p>Buscapina × Olímpica Stereo · Barranquilla</p></div><img class="o" src="../assets/olimpica.png" alt="Olímpica Stereo"></div></header>
+<main>
+  <form class="login" id="login"><h2>Ingresa tu contraseña</h2><label>Contraseña<input id="pw" type="password" autocomplete="current-password" required autofocus></label>
+    <label class="rem"><input type="checkbox" id="remember" checked> Recordar en este equipo</label><p id="err" role="alert"></p><button class="btn" type="submit">Ver informe</button></form>
+  <div id="view" hidden></div>
+</main>
+<footer id="foot"></footer>
+<script>
+(function(){
+const KEY='buscapina-landing-pw';
+const $=s=>document.querySelector(s);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=pw=>pw.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'').toLowerCase();
+let DATA=null;
+async function decrypt(pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(pw)),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(DATA.s),iterations:DATA.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(DATA.i)},key,b64(DATA.c));
+  return JSON.parse(new TextDecoder().decode(pt));}
+function show(d){
+  $('#login').hidden=true;$('#sc-css').textContent=d.css||'';const v=$('#view');v.hidden=false;
+  v.innerHTML=`<div class="top"><div><h2>Resultados hasta el momento</h2><p class="sub">Ejecutado frente a lo proyectado, merch entregado e impactos aproximados.</p></div><button class="btn ghost" id="logout" type="button">Salir</button></div>${d.html}`;
+  $('#foot').textContent='Informe actualizado el '+d.at+' (hora de Colombia).';
+  $('#logout').onclick=()=>{try{localStorage.removeItem(KEY)}catch(_){};location.reload();};}
+async function tryPw(pw,quiet){try{show(await decrypt(pw));return true;}catch(e){if(!quiet)$('#err').textContent='Contraseña incorrecta.';return false;}}
+$('#login').addEventListener('submit',async e=>{e.preventDefault();$('#err').textContent='';
+  if(!DATA){$('#err').textContent='No se pudieron cargar los datos. Recarga la página.';return;}
+  const pw=$('#pw').value;if(await tryPw(pw)){try{if($('#remember').checked)localStorage.setItem(KEY,pw);}catch(_){}}});
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(async d=>{DATA=d;let pw=null;try{pw=localStorage.getItem(KEY)}catch(_){}
+  if(pw&&!(await tryPw(pw,true))){try{localStorage.removeItem(KEY)}catch(_){}}}).catch(()=>{$('#err').textContent='No se pudieron cargar los datos. Recarga la página.';});
+})();
+</script></body></html>

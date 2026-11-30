@@ -22,3 +22,11 @@ Vistas de consulta para gerencia, con una sola contraseña: resumen de propuesta
 (con el informe al cliente), demostración del reporte de coordinadores de Kimby y accesos al cronograma general y al
 scorecard de Kimby. Todo va cifrado (HTML de las vistas, datos y fotos) y se genera con `tools/gerencia.py`
 (ver su ayuda). La contraseña nunca se guarda en el repositorio. Se actualiza una vez por semana con una tarea programada.
+
+## Informe Buscapina (`/buscapina/`)
+
+Landing para el cliente Buscapina con el informe de la activación (pestaña "Informe cliente" del tablero "Control Merch Buscapina"): Scorecard con ejecutado vs. proyectado, merch entregado, impactos aproximados y detalle por salida en menús desplegables.
+
+- Una sola contraseña para el cliente. Los datos (`buscapina/data.json`) van cifrados (AES-GCM + PBKDF2); la contraseña **no** se guarda en este repositorio.
+- No incluye nombres ni celulares de tenderos, fotos, ubicaciones ni la recomendación interna.
+- Se genera con `tools/buscapina.py` a partir del documento `ruta/informe` del tablero (lo deja listo la app al abrirla).
