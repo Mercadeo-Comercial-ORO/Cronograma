@@ -115,6 +115,12 @@ header.top .ttl p{margin:2px 0 0;color:var(--muted)}
 .it.late{border-left-color:var(--bad)} .it.behind{border-left-color:var(--warn)}
 .it .nm{font-weight:600;font-size:15.5px;line-height:1.3}
 .it .dt{color:var(--muted);font-size:13px;margin-top:2px}
+.plan{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.pd{font-size:11.5px;border-radius:8px;padding:2px 7px;background:var(--surface-2);color:var(--muted);border:1.5px solid transparent;line-height:1.35}
+.pd b{font-family:var(--f-mono);color:var(--fg)}
+.pd.ok{background:var(--ok-bg);color:var(--ok)} .pd.ok b{color:var(--ok)}
+.pd.mid{border-color:var(--warn)} .pd.miss{background:var(--bad-bg);color:var(--bad);} .pd.miss b{color:var(--bad)}
+.pd.hoy{border-color:var(--accent)}
 .it .st{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .chip{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
 .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.mut{background:var(--surface-2);color:var(--muted)}
@@ -204,6 +210,9 @@ dialog h3{font-size:20px}
       <label class="f">Desde <input type="date" id="eini"></label>
       <label class="f">Hasta <input type="date" id="efin"></label>
     </div>
+    <label class="f">Plan por día <small>Opcional. Día de diciembre y cantidad, separados por coma. Ej. 16:5, 17:5, 18:4. Si lo llenas, la cantidad total se calcula sola y las alertas siguen este plan.</small>
+      <input type="text" id="eplan" maxlength="600" placeholder="16:1, 18:1, 19:1">
+    </label>
     <div class="err" id="eerr" role="alert"></div>
     <div class="acts">
       <button class="btn danger" type="button" id="edel">Eliminar</button>
@@ -251,6 +260,7 @@ function toast(t){ const el=document.createElement("div"); el.className="toast";
 const dnum = s => { const [y,m,d]=s.split("-").map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); };
 const fcorta = s => { if(!s) return ""; const [,m,d]=s.split("-"); return +d+" "+MESES[+m-1]; };
 function cuota(it, hasta){            // unidades que deberían estar hechas al terminar el día "hasta"
+  if(it.plan && Object.keys(it.plan).length) return Object.entries(it.plan).reduce((s,[f,n])=>s+(f<=hasta?n:0),0);
   if(!it.inicio || !it.fin) return 0;
   const tot = dnum(it.fin)-dnum(it.inicio)+1; if(tot<=0) return 0;
   const tr = Math.min(tot, Math.max(0, dnum(hasta)-dnum(it.inicio)+1));
@@ -321,6 +331,15 @@ function itemHTML(it){
   if(e.k!=="ok" && it.inicio && S.hoy>=it.inicio && S.hoy<=it.fin){ const f = cuota(it,S.hoy)-done; if(f>0) hoyTxt = `<span class="chip mut">Para hoy: ${f}</span>`; }
   const rango = it.inicio ? (it.inicio===it.fin ? fcorta(it.inicio) : fcorta(it.inicio)+" → "+fcorta(it.fin)) : "";
   const chips = (e.k==="late"||e.k==="behind"?`<span class="chip ${e.k==="late"?"bad":"warn"}">${esc(e.t)}</span>`:"") + (e.k==="ok"?`<span class="chip ok">Completa</span>`:"") + hoyTxt + (rango?`<span class="chip mut">${rango}</span>`:"");
+  let planHTML = "";
+  if(it.plan && Object.keys(it.plan).length){
+    let rest = done;
+    planHTML = `<div class="plan" aria-label="Plan por día">` + Object.keys(it.plan).sort().map(f=>{
+      const n = it.plan[f], got = Math.min(rest, n); rest -= got;
+      const k = got>=n ? "ok" : f<S.hoy ? "miss" : got>0 ? "mid" : "";
+      return `<span class="pd ${k} ${f===S.hoy?"hoy":""}" title="${esc(fcorta(f))}: ${got} de ${n}"><b>${+f.slice(8)}</b> ${got}/${n}</span>`;
+    }).join("") + `</div>`;
+  }
   const ult = it.ultimo && it.ultimo.fecha ? `<div class="last">Último avance: ${fcorta(it.ultimo.fecha)}${it.ultimo.quien?" · "+esc(it.ultimo.quien):""}</div>` : "";
   const dis = ed ? "" : "disabled";
   let ctl;
@@ -332,7 +351,7 @@ function itemHTML(it){
       ${ed?`<button type="button" class="btn ghost sm" style="width:auto;height:auto;font-size:13px;padding:6px 10px" data-id="${esc(it.id)}" data-all="1" ${done>=it.cant?"disabled":""}>Completar</button>`:""}</div></div>`;
   }
   return `<article class="it ${cls}" style="--c:${m.c}">
-    <div><div class="nm">${esc(it.nombre)}</div>${it.detalle?`<div class="dt">${esc(it.detalle)}</div>`:""}<div class="st">${chips}</div>${ult}</div>
+    <div><div class="nm">${esc(it.nombre)}</div>${it.detalle?`<div class="dt">${esc(it.detalle)}</div>`:""}${planHTML}<div class="st">${chips}</div>${ult}</div>
     <div class="rt">${it.cant<=16?`<span class="cnt">${done} / ${it.cant}</span>`:""}${ed?`<button class="ib" type="button" data-edit="${esc(it.id)}">Editar</button>`:""}</div>
     ${ctl}</article>`;
 }
@@ -382,17 +401,30 @@ function abrir(it, cat){
   $("#enombre").value = it ? it.nombre : "";
   $("#ecant").value = it ? it.cant : 1;
   $("#edet").value = it ? it.detalle : "";
+  $("#eplan").value = it && it.plan ? Object.keys(it.plan).sort().map(f=>(+f.slice(8))+(f.slice(5,7)==="12"?"":"/"+(+f.slice(5,7)))+":"+it.plan[f]).join(", ") : "";
   $("#eini").value = it ? it.inicio : "2026-12-16";
   $("#efin").value = it ? it.fin : "2026-12-23";
   $("#edel").hidden = !it; $("#eerr").textContent = "";
   $("#dlg").showModal(); $("#enombre").focus();
+}
+function leerPlan(t){
+  const o = {}; t = t.trim(); if(!t) return o;
+  for(const p of t.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)){
+    const m = p.match(/^(\d{1,2})(?:\/(\d{1,2}))?\s*(?:[:=x]\s*(\d+))?$/i);
+    if(!m) throw new Error("No entendí «"+p+"». Usa el formato 16:5, 17:5");
+    const d = +m[1], mo = m[2] ? +m[2] : 12, n = m[3] ? +m[3] : 1;
+    if(d<1||d>31||mo<1||mo>12||n<1) throw new Error("Revisa «"+p+"»");
+    o[`2026-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`] = n;
+  }
+  return o;
 }
 $("#ecancel").addEventListener("click", ()=>$("#dlg").close());
 $("#eform").addEventListener("submit", async ev=>{
   ev.preventDefault();
   const btn=$("#esave"); btn.disabled=true; $("#eerr").textContent="";
   try{
-    const r = await api({a:"save", item:{id:editId, cliente:S.cliente, cat:$("#ecat").value, nombre:$("#enombre").value, cant:+$("#ecant").value, detalle:$("#edet").value, inicio:$("#eini").value, fin:$("#efin").value}});
+    const plan = leerPlan($("#eplan").value);
+    const r = await api({a:"save", item:{id:editId, cliente:S.cliente, cat:$("#ecat").value, nombre:$("#enombre").value, cant:+$("#ecant").value, detalle:$("#edet").value, inicio:$("#eini").value, fin:$("#efin").value, plan}});
     if(!r.ok) throw new Error(r.error||"No se pudo guardar");
     aplicar(r); $("#dlg").close();
   }catch(err){ $("#eerr").textContent = err.message; }
