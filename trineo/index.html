@@ -311,6 +311,7 @@ function resumen(list){
 
 /* ---------- Render ---------- */
 function puedeEditar(it){ return S.rol==="maestro" || (S.rol==="digital" && (!it || it.cat==="digital")); }
+function puedeEvid(it){ return puedeEditar(it) || (S.rol==="ejecutivos" && it.cat==="btl"); }
 function puedeMarcar(it){ return puedeEditar(it) || (S.rol==="ejecutivos" && it.cat==="radio"); }
 const OPEN = new Set();
 function diaDe(it,k){
@@ -319,9 +320,10 @@ function diaDe(it,k){
 }
 const thumb = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400`;
 const verImg = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+function sinCap(it,done){ let n=0; for(let k=0;k<done;k++) if(((it.evid||{})[k]||{}).i?.length) n++; return n; }
 function evidHTML(it){
-  const done = it.hechas.length; if(it.cat!=="digital" || !done) return "";
-  const ed = puedeEditar(it), ev = it.evid||{};
+  const done = it.hechas.length; if(!(it.cat==="digital"||it.cat==="btl") || !done) return "";
+  const ed = puedeEvid(it), ev = it.evid||{}, btl = it.cat==="btl";
   let con = 0, rows = "", dia = null;
   for(let k=0;k<done;k++){
     const e = ev[k]||{l:"",i:[]}; if(e.l) con++;
@@ -330,11 +332,11 @@ function evidHTML(it){
     const link = e.l ? `<a class="go" href="${esc(e.l)}" target="_blank" rel="noopener">Abrir ↗</a>` : "";
     const imgs = (e.i||[]).map(id=>`<span class="th"><a href="${verImg(id)}" target="_blank" rel="noopener"><img src="${thumb(id)}" alt="Captura" loading="lazy"></a>${ed?`<button type="button" data-imgdel="${esc(it.id)}" data-k="${k}" data-fid="${esc(id)}" aria-label="Quitar captura">×</button>`:""}</span>`).join("");
     rows += `<div class="evr"><span class="n">#${k+1}</span><div class="in">`
-      + (ed ? `<input class="lk" type="url" inputmode="url" placeholder="Pega aquí el link de la publicación" value="${esc(e.l||"")}" data-lk="${esc(it.id)}" data-k="${k}" aria-label="Link de la unidad ${k+1}">${link}${(e.i||[]).length<4?`<label class="btn ghost sm up">＋ Captura<input type="file" accept="image/*" data-up="${esc(it.id)}" data-k="${k}"></label>`:""}`
-            : (e.l ? link.replace("Abrir ↗",esc(e.l)) : `<span class="last">Sin link todavía</span>`))
+      + (ed ? `${btl?"":`<input class="lk" type="url" inputmode="url" placeholder="Pega aquí el link de la publicación" value="${esc(e.l||"")}" data-lk="${esc(it.id)}" data-k="${k}" aria-label="Link de la unidad ${k+1}">${link}`}${(e.i||[]).length<4?`<label class="btn ghost sm up">＋ Captura<input type="file" accept="image/*" data-up="${esc(it.id)}" data-k="${k}"></label>`:""}`
+            : (btl ? ((e.i||[]).length?"":`<span class="last">Sin capturas todavía</span>`) : e.l ? link.replace("Abrir ↗",esc(e.l)) : `<span class="last">Sin link todavía</span>`))
       + `</div>` + (imgs?`<div class="ths">${imgs}</div>`:"") + `</div>`;
   }
-  return `<details class="ev" data-ev="${esc(it.id)}" ${OPEN.has(it.id)?"open":""}><summary>Links y capturas · ${con} de ${done} con link</summary>${rows}</details>`;
+  return `<details class="ev" data-ev="${esc(it.id)}" ${OPEN.has(it.id)?"open":""}><summary>${btl?`Capturas · ${sinCap(it,done)} de ${done} con captura`:`Links y capturas · ${con} de ${done} con link`}</summary>${rows}</details>`;
 }
 
 function renderClients(){
@@ -412,7 +414,7 @@ function render(){
   renderClients(); renderPanel();
   $("#role").textContent = ROLES[S.rol]||"";
   $("#logbtn").hidden = S.rol!=="maestro";
-  $("#subt").textContent = S.rol==="ejecutivos" ? "Del 16 al 23 de diciembre · consulta y radio" : "Del 16 al 23 de diciembre";
+  $("#subt").textContent = S.rol==="ejecutivos" ? "Del 16 al 23 de diciembre · consulta, radio y capturas BTL" : "Del 16 al 23 de diciembre";
 }
 
 /* ---------- Acciones de usuario ---------- */
