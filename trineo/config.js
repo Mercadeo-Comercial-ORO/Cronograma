@@ -1,3 +1,1 @@
-// Dirección del servidor (Google Apps Script publicado como aplicación web).
-// Pega aquí la URL que termina en /exec. Si queda vacía, la página avisa que falta conectar el servidor.
-window.TRINEO_API = "";
+window.TRINEO_API = "https://script.google.com/macros/s/AKfycbyMdIBbWS2X7Q6VUH86x_0C7OQ-yk6eIFm2WWGCmUMwfPWtxiI6NxfsDQMUCyXocaH-/exec";
