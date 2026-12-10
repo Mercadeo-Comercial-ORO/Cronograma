@@ -138,6 +138,21 @@ header.top .ttl p{margin:2px 0 0;color:var(--muted)}
 .ib{border:0;background:transparent;color:var(--muted);padding:6px 8px;border-radius:8px;font-size:13px;text-decoration:underline}
 .add{margin-top:12px}
 .empty{color:var(--muted);padding:14px 4px}
+.ev{grid-column:1/-1;border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+.ev summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:6px 0;color:var(--fg)}
+.ev .dh{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 4px}
+.evr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.evr .n{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:26px}
+.evr .in{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+.evr input.lk{flex:1 1 220px;min-width:0;background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13.5px}
+.evr input.lk.sv{border-color:var(--ok)}
+.evr a.go{font-size:13px;color:var(--accent);font-weight:600;white-space:nowrap}
+.evr .ths{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}
+.th{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--surface-2)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:1;padding:0}
+label.up{cursor:pointer;display:inline-block}
+label.up input{display:none}
 .last{font-size:12px;color:var(--muted)}
 
 /* Modal */
@@ -296,6 +311,31 @@ function resumen(list){
 
 /* ---------- Render ---------- */
 function puedeEditar(it){ return S.rol==="maestro" || (S.rol==="digital" && (!it || it.cat==="digital")); }
+function puedeMarcar(it){ return puedeEditar(it) || (S.rol==="ejecutivos" && it.cat==="radio"); }
+const OPEN = new Set();
+function diaDe(it,k){
+  if(it.plan && Object.keys(it.plan).length){ let rr=k; for(const f of Object.keys(it.plan).sort()){ if(rr<it.plan[f]) return f; rr-=it.plan[f]; } }
+  return it.hechas[k]||"";
+}
+const thumb = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400`;
+const verImg = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+function evidHTML(it){
+  const done = it.hechas.length; if(it.cat!=="digital" || !done) return "";
+  const ed = puedeEditar(it), ev = it.evid||{};
+  let con = 0, rows = "", dia = null;
+  for(let k=0;k<done;k++){
+    const e = ev[k]||{l:"",i:[]}; if(e.l) con++;
+    const d = diaDe(it,k);
+    if(d!==dia){ dia=d; rows += `<div class="dh">${esc(d?fcorta(d):"Sin fecha")}</div>`; }
+    const link = e.l ? `<a class="go" href="${esc(e.l)}" target="_blank" rel="noopener">Abrir ↗</a>` : "";
+    const imgs = (e.i||[]).map(id=>`<span class="th"><a href="${verImg(id)}" target="_blank" rel="noopener"><img src="${thumb(id)}" alt="Captura" loading="lazy"></a>${ed?`<button type="button" data-imgdel="${esc(it.id)}" data-k="${k}" data-fid="${esc(id)}" aria-label="Quitar captura">×</button>`:""}</span>`).join("");
+    rows += `<div class="evr"><span class="n">#${k+1}</span><div class="in">`
+      + (ed ? `<input class="lk" type="url" inputmode="url" placeholder="Pega aquí el link de la publicación" value="${esc(e.l||"")}" data-lk="${esc(it.id)}" data-k="${k}" aria-label="Link de la unidad ${k+1}">${link}${(e.i||[]).length<4?`<label class="btn ghost sm up">＋ Captura<input type="file" accept="image/*" data-up="${esc(it.id)}" data-k="${k}"></label>`:""}`
+            : (e.l ? link.replace("Abrir ↗",esc(e.l)) : `<span class="last">Sin link todavía</span>`))
+      + `</div>` + (imgs?`<div class="ths">${imgs}</div>`:"") + `</div>`;
+  }
+  return `<details class="ev" data-ev="${esc(it.id)}" ${OPEN.has(it.id)?"open":""}><summary>Links y capturas · ${con} de ${done} con link</summary>${rows}</details>`;
+}
 
 function renderClients(){
   $("#clients").innerHTML = CLIENTES.map(c=>{
@@ -353,26 +393,26 @@ function itemHTML(it){
     }).join("") + `</div>`;
   }
   const ult = it.ultimo && it.ultimo.fecha ? `<div class="last">Último avance: ${fcorta(it.ultimo.fecha)}${it.ultimo.quien?" · "+esc(it.ultimo.quien):""}</div>` : "";
-  const dis = ed ? "" : "disabled";
+  const dis = puedeMarcar(it) ? "" : "disabled";
   let ctl;
   if(it.cant<=16){
     ctl = `<div class="units" style="--c:${m.c}" role="group" aria-label="Unidades de ${esc(it.nombre)}">` +
       Array.from({length:it.cant},(_,k)=>`<button type="button" class="u ${k<done?"on":""}" data-id="${esc(it.id)}" data-n="${k+1}" ${dis} aria-pressed="${k<done}" aria-label="Unidad ${k+1}"><span>${k+1}</span></button>`).join("") + `</div>`;
   } else {
     ctl = `<div class="units"><div class="step"><button type="button" data-id="${esc(it.id)}" data-step="-1" ${dis||(done<=0?"disabled":"")} aria-label="Quitar uno">−</button><span class="cnt">${done} / ${it.cant}</span><button type="button" data-id="${esc(it.id)}" data-step="1" ${dis||(done>=it.cant?"disabled":"")} aria-label="Sumar uno">+</button>
-      ${ed?`<button type="button" class="btn ghost sm" style="width:auto;height:auto;font-size:13px;padding:6px 10px" data-id="${esc(it.id)}" data-all="1" ${done>=it.cant?"disabled":""}>Completar</button>`:""}</div></div>`;
+      ${puedeMarcar(it)?`<button type="button" class="btn ghost sm" style="width:auto;height:auto;font-size:13px;padding:6px 10px" data-id="${esc(it.id)}" data-all="1" ${done>=it.cant?"disabled":""}>Completar</button>`:""}</div></div>`;
   }
   return `<article class="it ${cls}" style="--c:${m.c}">
     <div><div class="nm">${esc(it.nombre)}</div>${it.detalle?`<div class="dt">${esc(it.detalle)}</div>`:""}${planHTML}<div class="st">${chips}</div>${ult}</div>
     <div class="rt">${it.cant<=16?`<span class="cnt">${done} / ${it.cant}</span>`:""}${ed?`<button class="ib" type="button" data-edit="${esc(it.id)}">Editar</button>`:""}</div>
-    ${ctl}</article>`;
+    ${ctl}${evidHTML(it)}</article>`;
 }
 
 function render(){
   renderClients(); renderPanel();
   $("#role").textContent = ROLES[S.rol]||"";
   $("#logbtn").hidden = S.rol!=="maestro";
-  $("#subt").textContent = S.rol==="ejecutivos" ? "Del 16 al 23 de diciembre · solo consulta" : "Del 16 al 23 de diciembre";
+  $("#subt").textContent = S.rol==="ejecutivos" ? "Del 16 al 23 de diciembre · consulta y radio" : "Del 16 al 23 de diciembre";
 }
 
 /* ---------- Acciones de usuario ---------- */
@@ -402,6 +442,53 @@ document.addEventListener("click", e=>{
   if(t.dataset.all){ const it=S.items.find(i=>i.id===t.dataset.id); marcar(t.dataset.id, it.cant); return; }
   if(t.dataset.add){ abrir(null, t.dataset.add); return; }
   if(t.dataset.edit){ abrir(S.items.find(i=>i.id===t.dataset.edit)); return; }
+});
+
+/* ---------- Links y capturas ---------- */
+document.addEventListener("toggle", e=>{ const d=e.target; if(d.dataset && d.dataset.ev){ d.open?OPEN.add(d.dataset.ev):OPEN.delete(d.dataset.ev); } }, true);
+document.addEventListener("change", async e=>{
+  const t = e.target;
+  if(t.dataset && t.dataset.lk){
+    const it = S.items.find(i=>i.id===t.dataset.lk); if(!it) return;
+    const k = +t.dataset.k, v = t.value.trim();
+    if((((it.evid||{})[k]||{}).l||"")===v) return;
+    S.busy++;
+    try{ const r = await api({a:"evid", id:it.id, idx:k, link:v}); if(!r.ok) throw new Error(r.error||"No se pudo guardar"); t.classList.add("sv"); aplicar(r); toast("Link guardado"); }
+    catch(err){ toast(err.message); }
+    finally{ S.busy--; }
+  }
+  if(t.dataset && t.dataset.up){
+    const f = t.files[0]; if(!f) return;
+    const id = t.dataset.up, k = +t.dataset.k; t.value = "";
+    toast("Subiendo captura…"); S.busy++;
+    try{
+      const data = await reducir(f);
+      const r = await api({a:"img", id, idx:k, data}); if(!r.ok) throw new Error(r.error||"No se pudo subir");
+      OPEN.add(id); aplicar(r); toast("Captura guardada");
+    }catch(err){ toast(err.message); }
+    finally{ S.busy--; }
+  }
+});
+function reducir(file){
+  return new Promise((ok,ko)=>{
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const m = 1280, sc = Math.min(1, m/Math.max(img.width,img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u);
+      ok(c.toDataURL("image/jpeg",.8).split(",")[1]);
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(u); ko(new Error("No pude leer esa imagen")); };
+    img.src = u;
+  });
+}
+document.addEventListener("click", async e=>{
+  const t = e.target.closest("button[data-imgdel]"); if(!t) return;
+  if(t.dataset.sure!=="1"){ t.dataset.sure="1"; t.textContent="?"; setTimeout(()=>{ t.dataset.sure=""; t.textContent="×"; },3000); return; }
+  S.busy++;
+  try{ const r = await api({a:"imgdel", id:t.dataset.imgdel, idx:+t.dataset.k, fid:t.dataset.fid}); if(!r.ok) throw new Error(r.error); aplicar(r); }
+  catch(err){ toast(err.message); }
+  finally{ S.busy--; }
 });
 
 /* ---------- Editor ---------- */
@@ -499,6 +586,7 @@ $("#out").addEventListener("click", ()=>{ try{ sessionStorage.removeItem("trineo
 /* Actualización en vivo: trae los cambios de otras personas */
 setInterval(async ()=>{
   if($("#app").hidden || S.busy || $("#dlg").open || document.hidden) return;
+  if(document.activeElement && document.activeElement.classList.contains("lk")) return;
   try{ const r = await api({a:"get"}); if(r.ok && r.v!==S.v) aplicar(r); }catch(e){}
 }, 20000);
 document.addEventListener("visibilitychange", async ()=>{
