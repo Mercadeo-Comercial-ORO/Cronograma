@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Check list · El Trineo Olímpica 2026</title>
+<link rel="icon" href="assets/trineo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#fbf7f2; --surface:#ffffff; --surface-2:#f4ede4; --line:#e6dccf;
+  --fg:#2a1d12; --muted:#7a6a5a; --accent:#ec6a16; --accent-ink:#ffffff; --accent-soft:#fde9d9;
+  --ok:#1f8a55; --ok-bg:#e1f3e8; --warn:#b26a00; --warn-bg:#fff0d6; --bad:#c62a2a; --bad-bg:#fde4e4;
+  --radio:#ec6a16; --digital:#2f7fd1; --btl:#7b3fb8;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --plate:#ffffff;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#17110c; --surface:#211810; --surface-2:#2b2016; --line:#3d2e20;
+  --fg:#f5ece2; --muted:#b4a392; --accent:#ff8a3d; --accent-ink:#1a1206; --accent-soft:#3a2514;
+  --ok:#4fcf8c; --ok-bg:#16301f; --warn:#f2b155; --warn-bg:#392a10; --bad:#ff7a7a; --bad-bg:#3b1a1a;
+  --radio:#ff8a3d; --digital:#5aa2ee; --btl:#a77be0; color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-body)}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px 80px}
+.ribbon{height:6px;background:linear-gradient(90deg,#c62a2a,#ec6a16,#e9c63a,#7fb33a,#3a9ac2,#3b2f86,#a12a6a)}
+
+/* Acceso */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lbox{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 26px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px -30px rgba(120,60,10,.45)}
+.lbox img.tr{width:170px;max-width:60%;align-self:center}
+.lbox h1{font-size:24px;text-align:center}
+.lbox p{margin:0;color:var(--muted);text-align:center}
+label.f{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:13px}
+label.f small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:70px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:default}
+.err{color:var(--bad);font-weight:600;min-height:1.3em;text-align:center}
+.setup{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+
+/* Cabecera */
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0 10px}
+header.top .oro{background:var(--plate);border-radius:12px;padding:6px 10px;border:1px solid var(--line);display:flex}
+header.top .oro img{height:38px}
+header.top .tr{height:64px;width:auto}
+header.top .ttl{flex:1 1 240px;min-width:0}
+header.top .ttl h1{font-size:clamp(22px,3.2vw,30px);letter-spacing:-.01em}
+header.top .ttl p{margin:2px 0 0;color:var(--muted)}
+.who{display:flex;align-items:center;gap:10px;font-size:13px}
+.role{font-weight:700;border-radius:999px;padding:4px 11px;background:var(--accent-soft);color:var(--accent)}
+
+/* Selector de cliente */
+.clients{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.cl{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left;min-width:0}
+.cl[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cl .lg{height:46px;display:flex;align-items:center}
+.cl .lg img{max-height:42px;max-width:100%;width:auto}
+.cl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cl .pc{font-family:var(--f-display);font-weight:800;font-size:26px}
+.cl .al{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.al.bad{background:var(--bad-bg);color:var(--bad)} .al.warn{background:var(--warn-bg);color:var(--warn)} .al.ok{background:var(--ok-bg);color:var(--ok)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .35s}
+.bar.ok>i{background:var(--ok)}
+
+/* Panel del cliente */
+.panel{margin-top:22px}
+.sum{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:16px}
+@media (max-width:760px){.sum{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.big{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.big .lab{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.big .pc{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:1}
+.big .sub{color:var(--muted);font-size:13px}
+.meds{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.med .top{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}
+.med .top span:last-child{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.med .bar>i{background:var(--c)}
+.dayline{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.d{min-width:40px;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:3px 6px;font-size:12px;background:var(--surface)}
+.d b{display:block;font-family:var(--f-mono);font-size:15px}
+.d.hoy{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.d.pas{opacity:.55}
+.alerts{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 14px;font-size:14px}
+.alert.bad{background:var(--bad-bg);color:var(--bad)} .alert.warn{background:var(--warn-bg);color:var(--warn)}
+.alert b{font-weight:700}
+
+/* Secciones y acciones */
+.sec{margin-top:26px}
+.sec>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:3px solid var(--c)}
+.sec h2{font-size:22px;color:var(--c)}
+.sec .meta{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.sec .sp{flex:1}
+.items{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.it{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start}
+.it.done{background:var(--ok-bg);border-left-color:var(--ok)}
+.it.late{border-left-color:var(--bad)} .it.behind{border-left-color:var(--warn)}
+.it .nm{font-weight:600;font-size:15.5px;line-height:1.3}
+.it .dt{color:var(--muted);font-size:13px;margin-top:2px}
+.it .st{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.mut{background:var(--surface-2);color:var(--muted)}
+.it .rt{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.cnt{font-family:var(--f-mono);font-weight:500;font-size:15px;min-width:54px;text-align:right}
+.units{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.u{width:34px;height:34px;border-radius:9px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:12px;color:var(--muted);font-family:var(--f-mono);padding:0}
+.u.on{background:var(--c);border-color:var(--c);color:#fff}
+.u.on::after{content:"✓";font-size:16px;font-weight:700}
+.u.on span{display:none}
+.u:disabled{cursor:default}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:36px;height:36px;border-radius:9px;border:2px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
+.step button:disabled{opacity:.4;cursor:default}
+.ib{border:0;background:transparent;color:var(--muted);padding:6px 8px;border-radius:8px;font-size:13px;text-decoration:underline}
+.add{margin-top:12px}
+.empty{color:var(--muted);padding:14px 4px}
+.last{font-size:12px;color:var(--muted)}
+
+/* Modal */
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 24px));background:var(--surface);color:var(--fg);box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(30,15,5,.5)}
+dialog form{padding:22px;display:flex;flex-direction:column;gap:12px}
+dialog h3{font-size:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:50;max-width:92vw;text-align:center}
+.sync{font-size:12px;color:var(--muted)}
+@media (max-width:560px){.it{grid-template-columns:1fr}.it .rt{justify-content:flex-start}.cnt{text-align:left}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="lbox" id="lform" autocomplete="off">
+    <img class="tr" src="assets/trineo.png" alt="El Trineo Olímpica Stereo">
+    <h1>Check list de actividades</h1>
+    <p>Entra con la contraseña de tu equipo.</p>
+    <label class="f">Tu nombre <small>Opcional. Queda registrado cuando marcas o cambias algo.</small>
+      <input type="text" id="quien" maxlength="40" placeholder="Ej. Laura">
+    </label>
+    <label class="f">Contraseña
+      <input type="password" id="pw" required autocomplete="current-password">
+    </label>
+    <div class="err" id="lerr" role="alert"></div>
+    <div class="setup" id="lsetup" hidden>Falta conectar el servidor de datos. Cuando se pegue la dirección en <b>config.js</b>, esta página queda lista.</div>
+    <button class="btn" id="lgo" type="submit">Entrar</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <div class="ribbon"></div>
+  <div class="wrap">
+    <header class="top">
+      <div class="oro"><img src="assets/oro.png" alt="ORO"></div>
+      <img class="tr" src="assets/trineo.png" alt="El Trineo Olímpica Stereo">
+      <div class="ttl">
+        <h1>Check list · El Trineo Olímpica 2026</h1>
+        <p id="subt">Del 16 al 23 de diciembre</p>
+      </div>
+      <div class="who"><span class="role" id="role"></span><span class="sync" id="sync"></span><button class="btn ghost sm" id="out" type="button">Salir</button></div>
+    </header>
+
+    <div class="clients" id="clients" role="group" aria-label="Cliente"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form id="eform" method="dialog">
+    <h3 id="etitle">Acción</h3>
+    <label class="f">Medio
+      <select id="ecat"></select>
+    </label>
+    <label class="f">Nombre de la acción
+      <input type="text" id="enombre" maxlength="200" required>
+    </label>
+    <div class="two">
+      <label class="f">Cantidad total <small>Cuántas veces debe hacerse.</small>
+        <input type="number" id="ecant" min="1" max="9999" step="1" required>
+      </label>
+      <label class="f">Detalle <small>Frecuencia, notas…</small>
+        <input type="text" id="edet" maxlength="400">
+      </label>
+    </div>
+    <div class="two">
+      <label class="f">Desde <input type="date" id="eini"></label>
+      <label class="f">Hasta <input type="date" id="efin"></label>
+    </div>
+    <div class="err" id="eerr" role="alert"></div>
+    <div class="acts">
+      <button class="btn danger" type="button" id="edel">Eliminar</button>
+      <span style="display:flex;gap:8px">
+        <button class="btn ghost" type="button" id="ecancel">Cancelar</button>
+        <button class="btn" type="submit" id="esave">Guardar</button>
+      </span>
+    </div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const API = window.TRINEO_API || "";
+const CLIENTES = [
+  {id:"claro",       nombre:"Claro",       logo:"assets/claro.png"},
+  {id:"coopidrogas", nombre:"Coopidrogas", logo:"assets/coopidrogas.png"},
+  {id:"comapan",     nombre:"Comapán",     logo:"assets/comapan.png"},
+  {id:"paloquemao",  nombre:"Paloquemao",  logo:"assets/paloquemao.png"},
+];
+const MEDIOS = [
+  {id:"radio",   nombre:"Radio",   c:"var(--radio)"},
+  {id:"digital", nombre:"Digital", c:"var(--digital)"},
+  {id:"btl",     nombre:"BTL",     c:"var(--btl)"},
+];
+const ROLES = {maestro:"Acceso maestro", digital:"Equipo digital", ejecutivos:"Ejecutivos de cuenta"};
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let S = {pw:"", quien:"", rol:"", hoy:"", items:[], v:"", cliente:CLIENTES[0].id, busy:0};
+try { const k = JSON.parse(sessionStorage.getItem("trineo")||"null"); if(k){ S.pw=k.pw; S.quien=k.quien||""; S.cliente=k.cliente||S.cliente; } } catch(e){}
+
+/* ---------- Servidor ---------- */
+async function api(body){
+  if(!API) throw new Error("Falta conectar el servidor");
+  const r = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({pw:S.pw, quien:S.quien, ...body})});
+  if(!r.ok) throw new Error("No se pudo conectar");
+  return r.json();
+}
+function toast(t){ const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),3200); }
+
+/* ---------- Fechas y estado ---------- */
+const dnum = s => { const [y,m,d]=s.split("-").map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); };
+const fcorta = s => { if(!s) return ""; const [,m,d]=s.split("-"); return +d+" "+MESES[+m-1]; };
+function cuota(it, hasta){            // unidades que deberían estar hechas al terminar el día "hasta"
+  if(!it.inicio || !it.fin) return 0;
+  const tot = dnum(it.fin)-dnum(it.inicio)+1; if(tot<=0) return 0;
+  const tr = Math.min(tot, Math.max(0, dnum(hasta)-dnum(it.inicio)+1));
+  return Math.ceil(it.cant*tr/tot - 1e-9);
+}
+function estado(it){
+  const done = it.hechas.length;
+  if(done>=it.cant) return {k:"ok", t:"Completa"};
+  if(it.fin && dnum(S.hoy)>dnum(it.fin)) return {k:"late", t:"Vencida: faltan "+(it.cant-done)};
+  const ayer = new Date((dnum(S.hoy)-1)*864e5).toISOString().slice(0,10);
+  const falta = cuota(it, ayer)-done;
+  if(falta>0) return {k:"behind", t:"Atrasada: faltan "+falta+" de lo previsto"};
+  return {k:"pend", t:""};
+}
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+function resumen(list){
+  let d=0,t=0,ok=0,late=0,behind=0;
+  list.forEach(i=>{ d+=Math.min(i.hechas.length,i.cant); t+=i.cant; const e=estado(i); if(e.k==="ok")ok++; if(e.k==="late")late++; if(e.k==="behind")behind++; });
+  return {d,t,p:pct(d,t),ok,n:list.length,late,behind};
+}
+
+/* ---------- Render ---------- */
+function puedeEditar(it){ return S.rol==="maestro" || (S.rol==="digital" && (!it || it.cat==="digital")); }
+
+function renderClients(){
+  $("#clients").innerHTML = CLIENTES.map(c=>{
+    const r = resumen(S.items.filter(i=>i.cliente===c.id));
+    const al = r.late ? `<span class="al bad">${r.late} vencida${r.late>1?"s":""}</span>` : r.behind ? `<span class="al warn">${r.behind} atrasada${r.behind>1?"s":""}</span>` : r.n&&r.ok===r.n ? `<span class="al ok">Todo al día</span>` : `<span class="al ok">En orden</span>`;
+    return `<button class="cl" type="button" data-c="${c.id}" aria-pressed="${c.id===S.cliente}">
+      <div class="lg"><img src="${c.logo}" alt="${esc(c.nombre)}"></div>
+      <div class="row"><span class="pc num">${r.p}%</span>${al}</div>
+      <div class="bar ${r.p===100?"ok":""}"><i style="width:${r.p}%"></i></div></button>`;
+  }).join("");
+}
+
+function renderPanel(){
+  const c = CLIENTES.find(x=>x.id===S.cliente), list = S.items.filter(i=>i.cliente===c.id);
+  const R = resumen(list);
+  const medios = MEDIOS.filter(m=> S.rol!=="digital" || m.id==="digital");
+  const dias = []; for(let n=dnum("2026-12-16"); n<=dnum("2026-12-23"); n++){ dias.push(new Date(n*864e5).toISOString().slice(0,10)); }
+  const alerts = list.map(i=>({i,e:estado(i)})).filter(x=>x.e.k==="late"||x.e.k==="behind")
+    .sort((a,b)=> (a.e.k==="late"?0:1)-(b.e.k==="late"?0:1));
+  const medLabel = id => MEDIOS.find(m=>m.id===id).nombre;
+  let h = `<div class="sum">
+    <div class="card big"><div class="lab">Cumplimiento · ${esc(c.nombre)}${S.rol==="digital"?" · digital":""}</div>
+      <div class="pc num">${R.p}%</div>
+      <div class="bar ${R.p===100?"ok":""}"><i style="width:${R.p}%"></i></div>
+      <div class="sub">${R.d} de ${R.t} unidades · ${R.ok} de ${R.n} acciones completas</div></div>
+    <div class="card meds">${medios.map(m=>{ const r=resumen(list.filter(i=>i.cat===m.id)); return `<div class="med" style="--c:${m.c}"><div class="top"><span>${m.nombre}</span><span>${r.d}/${r.t} · ${r.p}%</span></div><div class="bar"><i style="width:${r.p}%"></i></div></div>`; }).join("")}
+      <div class="dayline" aria-label="Días del Trineo">${dias.map(d=>`<span class="d ${d===S.hoy?"hoy":dnum(d)<dnum(S.hoy)?"pas":""}"><b>${+d.slice(8)}</b>dic</span>`).join("")}</div></div>
+  </div>`;
+  if(alerts.length){
+    h += `<div class="alerts" aria-label="Alertas">` + alerts.slice(0,8).map(({i,e})=>`<div class="alert ${e.k==="late"?"bad":"warn"}"><span>${e.k==="late"?"⛔":"⚠️"}</span><span><b>${esc(medLabel(i.cat))}:</b> ${esc(i.nombre)} — ${esc(e.t)}</span></div>`).join("")
+      + (alerts.length>8?`<div class="alert warn"><span>…</span><span>y ${alerts.length-8} más con alerta.</span></div>`:"") + `</div>`;
+  }
+  medios.forEach(m=>{
+    const L = list.filter(i=>i.cat===m.id), r = resumen(L);
+    h += `<section class="sec" style="--c:${m.c}"><header><h2>${m.nombre}</h2><span class="meta">${r.d}/${r.t} · ${r.p}%</span><span class="sp"></span>${puedeEditar({cat:m.id})?`<button class="btn sm" type="button" data-add="${m.id}">+ Agregar acción</button>`:""}</header>
+      <div class="items">${L.length? L.map(itemHTML).join("") : `<div class="empty">Aún no hay acciones de ${m.nombre.toLowerCase()} para este cliente.</div>`}</div></section>`;
+  });
+  $("#panel").innerHTML = h;
+}
+
+function itemHTML(it){
+  const m = MEDIOS.find(x=>x.id===it.cat), e = estado(it), done = it.hechas.length, ed = puedeEditar(it);
+  const cls = e.k==="ok"?"done":e.k==="late"?"late":e.k==="behind"?"behind":"";
+  let hoyTxt = "";
+  if(e.k!=="ok" && it.inicio && S.hoy>=it.inicio && S.hoy<=it.fin){ const f = cuota(it,S.hoy)-done; if(f>0) hoyTxt = `<span class="chip mut">Para hoy: ${f}</span>`; }
+  const rango = it.inicio ? (it.inicio===it.fin ? fcorta(it.inicio) : fcorta(it.inicio)+" → "+fcorta(it.fin)) : "";
+  const chips = (e.k==="late"||e.k==="behind"?`<span class="chip ${e.k==="late"?"bad":"warn"}">${esc(e.t)}</span>`:"") + (e.k==="ok"?`<span class="chip ok">Completa</span>`:"") + hoyTxt + (rango?`<span class="chip mut">${rango}</span>`:"");
+  const ult = it.ultimo && it.ultimo.fecha ? `<div class="last">Último avance: ${fcorta(it.ultimo.fecha)}${it.ultimo.quien?" · "+esc(it.ultimo.quien):""}</div>` : "";
+  const dis = ed ? "" : "disabled";
+  let ctl;
+  if(it.cant<=16){
+    ctl = `<div class="units" style="--c:${m.c}" role="group" aria-label="Unidades de ${esc(it.nombre)}">` +
+      Array.from({length:it.cant},(_,k)=>`<button type="button" class="u ${k<done?"on":""}" data-id="${esc(it.id)}" data-n="${k+1}" ${dis} aria-pressed="${k<done}" aria-label="Unidad ${k+1}"><span>${k+1}</span></button>`).join("") + `</div>`;
+  } else {
+    ctl = `<div class="units"><div class="step"><button type="button" data-id="${esc(it.id)}" data-step="-1" ${dis||(done<=0?"disabled":"")} aria-label="Quitar uno">−</button><span class="cnt">${done} / ${it.cant}</span><button type="button" data-id="${esc(it.id)}" data-step="1" ${dis||(done>=it.cant?"disabled":"")} aria-label="Sumar uno">+</button>
+      ${ed?`<button type="button" class="btn ghost sm" style="width:auto;height:auto;font-size:13px;padding:6px 10px" data-id="${esc(it.id)}" data-all="1" ${done>=it.cant?"disabled":""}>Completar</button>`:""}</div></div>`;
+  }
+  return `<article class="it ${cls}" style="--c:${m.c}">
+    <div><div class="nm">${esc(it.nombre)}</div>${it.detalle?`<div class="dt">${esc(it.detalle)}</div>`:""}<div class="st">${chips}</div>${ult}</div>
+    <div class="rt">${it.cant<=16?`<span class="cnt">${done} / ${it.cant}</span>`:""}${ed?`<button class="ib" type="button" data-edit="${esc(it.id)}">Editar</button>`:""}</div>
+    ${ctl}</article>`;
+}
+
+function render(){
+  renderClients(); renderPanel();
+  $("#role").textContent = ROLES[S.rol]||"";
+  $("#subt").textContent = S.rol==="ejecutivos" ? "Del 16 al 23 de diciembre · solo consulta" : "Del 16 al 23 de diciembre";
+}
+
+/* ---------- Acciones de usuario ---------- */
+async function marcar(id, n){
+  const it = S.items.find(i=>i.id===id); if(!it) return;
+  n = Math.max(0, Math.min(n, it.cant));
+  const prev = it.hechas.slice();
+  while(it.hechas.length<n) it.hechas.push(S.hoy);
+  while(it.hechas.length>n) it.hechas.pop();
+  it.ultimo = {quien:S.quien, fecha:S.hoy};
+  render();
+  S.busy++;
+  try{
+    const r = await api({a:"mark", id, n});
+    if(!r.ok) throw new Error(r.error||"No se pudo guardar");
+    aplicar(r);
+  }catch(err){ it.hechas = prev; render(); toast(err.message); }
+  finally{ S.busy--; }
+}
+function aplicar(r){ S.items = r.items; S.hoy = r.hoy; S.v = r.v; S.rol = r.rol; $("#sync").textContent = "Actualizado " + new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"}); render(); }
+
+document.addEventListener("click", e=>{
+  const t = e.target.closest("button"); if(!t) return;
+  if(t.dataset.c){ S.cliente=t.dataset.c; save(); render(); return; }
+  if(t.dataset.n){ const it=S.items.find(i=>i.id===t.dataset.id); const n=+t.dataset.n; marcar(t.dataset.id, n<=it.hechas.length ? n-1 : n); return; }
+  if(t.dataset.step){ const it=S.items.find(i=>i.id===t.dataset.id); marcar(t.dataset.id, it.hechas.length+(+t.dataset.step)); return; }
+  if(t.dataset.all){ const it=S.items.find(i=>i.id===t.dataset.id); marcar(t.dataset.id, it.cant); return; }
+  if(t.dataset.add){ abrir(null, t.dataset.add); return; }
+  if(t.dataset.edit){ abrir(S.items.find(i=>i.id===t.dataset.edit)); return; }
+});
+
+/* ---------- Editor ---------- */
+let editId = null;
+function abrir(it, cat){
+  editId = it ? it.id : null;
+  $("#etitle").textContent = it ? "Editar acción" : "Nueva acción · " + CLIENTES.find(c=>c.id===S.cliente).nombre;
+  $("#ecat").innerHTML = MEDIOS.filter(m=>S.rol!=="digital"||m.id==="digital").map(m=>`<option value="${m.id}">${m.nombre}</option>`).join("");
+  $("#ecat").value = it ? it.cat : cat;
+  $("#enombre").value = it ? it.nombre : "";
+  $("#ecant").value = it ? it.cant : 1;
+  $("#edet").value = it ? it.detalle : "";
+  $("#eini").value = it ? it.inicio : "2026-12-16";
+  $("#efin").value = it ? it.fin : "2026-12-23";
+  $("#edel").hidden = !it; $("#eerr").textContent = "";
+  $("#dlg").showModal(); $("#enombre").focus();
+}
+$("#ecancel").addEventListener("click", ()=>$("#dlg").close());
+$("#eform").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const btn=$("#esave"); btn.disabled=true; $("#eerr").textContent="";
+  try{
+    const r = await api({a:"save", item:{id:editId, cliente:S.cliente, cat:$("#ecat").value, nombre:$("#enombre").value, cant:+$("#ecant").value, detalle:$("#edet").value, inicio:$("#eini").value, fin:$("#efin").value}});
+    if(!r.ok) throw new Error(r.error||"No se pudo guardar");
+    aplicar(r); $("#dlg").close();
+  }catch(err){ $("#eerr").textContent = err.message; }
+  finally{ btn.disabled=false; }
+});
+$("#edel").addEventListener("click", async ()=>{
+  const b=$("#edel");
+  if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="¿Seguro? Toca otra vez"; setTimeout(()=>{ b.dataset.sure=""; b.textContent="Eliminar"; },3500); return; }
+  b.dataset.sure=""; b.textContent="Eliminar";
+  try{ const r = await api({a:"del", id:editId}); if(!r.ok) throw new Error(r.error); aplicar(r); $("#dlg").close(); }
+  catch(err){ $("#eerr").textContent = err.message; }
+});
+
+/* ---------- Acceso ---------- */
+function save(){ try{ sessionStorage.setItem("trineo", JSON.stringify({pw:S.pw, quien:S.quien, cliente:S.cliente})); }catch(e){} }
+async function entrar(auto){
+  const r = await api({a:"login"});
+  if(!r.ok) throw new Error(r.error||"No se pudo entrar");
+  S.items = r.items; S.hoy = r.hoy; S.rol = r.rol; S.v = r.v;
+  $("#login").hidden = true; $("#app").hidden = false; save(); render();
+  $("#sync").textContent = "Actualizado " + new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"});
+}
+$("#lform").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  S.pw = $("#pw").value; S.quien = $("#quien").value.trim();
+  $("#lgo").disabled = true; $("#lerr").textContent = "";
+  try{ await entrar(); }catch(err){ $("#lerr").textContent = err.message; S.pw=""; }
+  finally{ $("#lgo").disabled=false; }
+});
+$("#out").addEventListener("click", ()=>{ try{ sessionStorage.removeItem("trineo"); }catch(e){} location.reload(); });
+
+/* Actualización en vivo: trae los cambios de otras personas */
+setInterval(async ()=>{
+  if($("#app").hidden || S.busy || $("#dlg").open || document.hidden) return;
+  try{ const r = await api({a:"get"}); if(r.ok && r.v!==S.v) aplicar(r); }catch(e){}
+}, 20000);
+document.addEventListener("visibilitychange", async ()=>{
+  if(!document.hidden && !$("#app").hidden && !S.busy){ try{ const r=await api({a:"get"}); if(r.ok) aplicar(r); }catch(e){} }
+});
+
+if(!API) $("#lsetup").hidden = false;
+else if(S.pw){ entrar(true).catch(()=>{ S.pw=""; }); }
+</script>
+</body>
+</html>
