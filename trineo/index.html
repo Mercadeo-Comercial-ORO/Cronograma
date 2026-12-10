@@ -402,8 +402,9 @@ function abrir(it, cat){
   $("#ecant").value = it ? it.cant : 1;
   $("#edet").value = it ? it.detalle : "";
   $("#eplan").value = it && it.plan ? Object.keys(it.plan).sort().map(f=>(+f.slice(8))+(f.slice(5,7)==="12"?"":"/"+(+f.slice(5,7)))+":"+it.plan[f]).join(", ") : "";
-  $("#eini").value = it ? it.inicio : "2026-12-16";
-  $("#efin").value = it ? it.fin : "2026-12-23";
+  const libre = S.cliente==="paloquemao";   // Paloquemao: el cliente escoge las fechas
+  $("#eini").value = it ? it.inicio : (libre ? "" : "2026-12-16");
+  $("#efin").value = it ? it.fin : (libre ? "" : "2026-12-23");
   $("#edel").hidden = !it; $("#eerr").textContent = "";
   $("#dlg").showModal(); $("#enombre").focus();
 }
