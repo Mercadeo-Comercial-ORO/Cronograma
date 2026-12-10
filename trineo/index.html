@@ -159,8 +159,8 @@ dialog h3{font-size:20px}
     <img class="tr" src="assets/trineo.png" alt="El Trineo Olímpica Stereo">
     <h1>Check list de actividades</h1>
     <p>Entra con la contraseña de tu equipo.</p>
-    <label class="f">Tu nombre <small>Opcional. Queda registrado cuando marcas o cambias algo.</small>
-      <input type="text" id="quien" maxlength="40" placeholder="Ej. Laura">
+    <label class="f">Tu nombre <small>Queda registrado cuando marcas o cambias algo.</small>
+      <input type="text" id="quien" maxlength="40" placeholder="Ej. Laura" required>
     </label>
     <label class="f">Contraseña
       <input type="password" id="pw" required autocomplete="current-password">
@@ -181,7 +181,7 @@ dialog h3{font-size:20px}
         <h1>Check list · El Trineo Olímpica 2026</h1>
         <p id="subt">Del 16 al 23 de diciembre</p>
       </div>
-      <div class="who"><span class="role" id="role"></span><span class="sync" id="sync"></span><button class="btn ghost sm" id="out" type="button">Salir</button></div>
+      <div class="who"><span class="role" id="role"></span><span class="sync" id="sync"></span><button class="btn ghost sm" id="logbtn" type="button" hidden>Control de cambios</button><button class="btn ghost sm" id="out" type="button">Salir</button></div>
     </header>
 
     <div class="clients" id="clients" role="group" aria-label="Cliente"></div>
@@ -222,6 +222,18 @@ dialog h3{font-size:20px}
       </span>
     </div>
   </form>
+</dialog>
+
+<dialog id="ldlg" style="width:min(820px,calc(100% - 24px))">
+  <div style="padding:22px;display:flex;flex-direction:column;gap:12px">
+    <h3>Control de cambios</h3>
+    <div class="two">
+      <label class="f">Cliente <select id="lcli"></select></label>
+      <label class="f">Persona <select id="lper"></select></label>
+    </div>
+    <div id="lbody" style="max-height:55vh;overflow:auto"></div>
+    <div class="acts"><span class="sync" id="lmeta"></span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="lref">Actualizar</button><button class="btn" type="button" id="lclose">Cerrar</button></span></div>
+  </div>
 </dialog>
 
 <script src="config.js"></script>
@@ -359,6 +371,7 @@ function itemHTML(it){
 function render(){
   renderClients(); renderPanel();
   $("#role").textContent = ROLES[S.rol]||"";
+  $("#logbtn").hidden = S.rol!=="maestro";
   $("#subt").textContent = S.rol==="ejecutivos" ? "Del 16 al 23 de diciembre · solo consulta" : "Del 16 al 23 de diciembre";
 }
 
@@ -442,7 +455,7 @@ $("#edel").addEventListener("click", async ()=>{
 /* ---------- Acceso ---------- */
 function save(){ try{ sessionStorage.setItem("trineo", JSON.stringify({pw:S.pw, quien:S.quien, cliente:S.cliente})); }catch(e){} }
 async function entrar(auto){
-  const r = await api({a:"login"});
+  const r = await api({a: auto ? "get" : "login"});
   if(!r.ok) throw new Error(r.error||"No se pudo entrar");
   S.items = r.items; S.hoy = r.hoy; S.rol = r.rol; S.v = r.v;
   $("#login").hidden = true; $("#app").hidden = false; save(); render();
@@ -455,6 +468,32 @@ $("#lform").addEventListener("submit", async ev=>{
   try{ await entrar(); }catch(err){ $("#lerr").textContent = err.message; S.pw=""; }
   finally{ $("#lgo").disabled=false; }
 });
+/* Control de cambios (solo maestro) */
+let LOG = [];
+function pintarLog(){
+  const c = $("#lcli").value, p = $("#lper").value;
+  const L = LOG.filter(x=>(!c||x.cliente===c)&&(!p||x.quien===p));
+  const nom = id => (CLIENTES.find(k=>k.id===id)||{nombre:id||"—"}).nombre;
+  $("#lbody").innerHTML = L.length ? `<table style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr style="text-align:left;color:var(--muted)"><th style="padding:6px 8px">Cuándo</th><th style="padding:6px 8px">Quién</th><th style="padding:6px 8px">Cliente</th><th style="padding:6px 8px">Cambio</th></tr></thead><tbody>`
+    + L.map(x=>`<tr style="border-top:1px solid var(--line)"><td class="num" style="padding:7px 8px;white-space:nowrap">${esc(x.f.slice(5,16))}</td><td style="padding:7px 8px"><b>${esc(x.quien)}</b><br><span style="color:var(--muted);font-size:12px">${esc(ROLES[x.rol]||x.rol)}</span></td><td style="padding:7px 8px">${esc(x.cliente?nom(x.cliente):"—")}</td><td style="padding:7px 8px">${esc(x.msg)}</td></tr>`).join("") + `</tbody></table>` : `<div class="empty">No hay movimientos con ese filtro.</div>`;
+  $("#lmeta").textContent = L.length+" movimiento"+(L.length===1?"":"s")+" (últimos 400)";
+}
+async function cargarLog(){
+  try{
+    const r = await api({a:"log"}); if(!r.ok) throw new Error(r.error);
+    LOG = r.log;
+    const per = [...new Set(LOG.map(x=>x.quien))].sort((a,b)=>a.localeCompare(b,"es"));
+    const c0=$("#lcli").value, p0=$("#lper").value;
+    $("#lcli").innerHTML = `<option value="">Todos</option>` + CLIENTES.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join("");
+    $("#lper").innerHTML = `<option value="">Todas</option>` + per.map(p=>`<option>${esc(p)}</option>`).join("");
+    $("#lcli").value=c0; $("#lper").value=p0; pintarLog();
+  }catch(err){ $("#lbody").innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+}
+$("#logbtn").addEventListener("click", ()=>{ $("#ldlg").showModal(); $("#lbody").innerHTML='<div class="empty">Cargando…</div>'; cargarLog(); });
+$("#lref").addEventListener("click", cargarLog);
+$("#lclose").addEventListener("click", ()=>$("#ldlg").close());
+$("#lcli").addEventListener("change", pintarLog); $("#lper").addEventListener("change", pintarLog);
+
 $("#out").addEventListener("click", ()=>{ try{ sessionStorage.removeItem("trineo"); }catch(e){} location.reload(); });
 
 /* Actualización en vivo: trae los cambios de otras personas */
