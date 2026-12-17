@@ -491,7 +491,7 @@ $('#login').addEventListener('submit',async e=>{e.preventDefault();$('#err').tex
   if(!DATA){$('#err').textContent='No se pudieron cargar los datos. Recarga la página.';return;}
   if(await tryPw(pw)){try{if($('#remember').checked)localStorage.setItem(KEY,pw);}catch(_){}}});
 $('#logout').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(_){};location.reload();});
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(async d=>{DATA=d;let pw=null;try{pw=localStorage.getItem(KEY)}catch(_){}
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(async d=>{DATA=d;let pw=null;try{pw=localStorage.getItem(KEY)}catch(_){}
   if(pw&&!(await tryPw(pw,true))){try{localStorage.removeItem(KEY)}catch(_){}}}).catch(()=>{$('#err').textContent='No se pudieron cargar los datos. Recarga la página.';});
 })();
 </script></body></html>
